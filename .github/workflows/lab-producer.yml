@@ -1,0 +1,19 @@
+name: Lab Producer
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions: {}
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write PR number
+        run: |
+          echo "123" > .PR_NUMBER
+          cat .PR_NUMBER
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab-artifact
+          path: .PR_NUMBER
+          include-hidden-files: true
