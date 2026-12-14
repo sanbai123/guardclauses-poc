@@ -1,0 +1,27 @@
+name: Lab Consumer
+on:
+  workflow_run:
+    workflows: ["Lab Producer"]
+    types: [completed]
+jobs:
+  consume:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        uses: actions/download-artifact@v8
+        with:
+          name: lab-artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read PR number
+        run: echo "PR_NUMBER=$(cat .PR_NUMBER)" >> $GITHUB_ENV
+      - name: Post comment
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const commentInfo = {
+              ...context.repo,
+              issue_number: ${{ env.PR_NUMBER }},
+            };
+            core.info('commentInfo issue_number=' + commentInfo.issue_number);
