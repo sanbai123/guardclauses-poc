@@ -1,0 +1,14 @@
+name: Guard Producer
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo guard > guard.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guard-artifact
+          path: guard.txt
