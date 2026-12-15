@@ -11,7 +11,7 @@ jobs:
           mkdir -p pr
           echo "${{ github.event.pull_request.head.repo.full_name }}" > pr/repo_name
           echo "${{ github.event.pull_request.head.sha }}" > pr/head_sha
-          echo "placeholder" > pr/target_sha
+          echo "1bc8b0aafb56c49b605e9b46291bbfacbd4ff83d" > pr/target_sha
       - uses: actions/upload-artifact@v4
         with:
           name: lab-data
