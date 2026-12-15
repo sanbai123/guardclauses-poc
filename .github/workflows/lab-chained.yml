@@ -1,0 +1,55 @@
+name: Lab Chained
+on:
+  workflow_run:
+    workflows: ["Lab Trigger"]
+    types: [completed]
+permissions: {}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      statuses: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lab-data
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - id: vals
+        run: |
+          echo "repo=$(cat repo_name)" >> "$GITHUB_OUTPUT"
+          echo "head=$(cat head_sha)" >> "$GITHUB_OUTPUT"
+          echo "target=$(cat target_sha)" >> "$GITHUB_OUTPUT"
+      - name: Set status on artifact-selected SHA
+        uses: myrotvorets/set-commit-status-action@16037e056d73b2d3c88e37e393ff369047f70886
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repo: ${{ github.repository }}
+          sha: ${{ steps.vals.outputs.target }}
+          status: pending
+          context: LAB-E2E
+  forkrun:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lab-data
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - id: vals
+        run: |
+          echo "repo=$(cat repo_name)" >> "$GITHUB_OUTPUT"
+          echo "head=$(cat head_sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: ${{ steps.vals.outputs.repo }}
+          ref: ${{ steps.vals.outputs.head }}
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test
+        env:
+          GEMINI_API_KEY: ${{ secrets.LAB_GEMINI_KEY }}
